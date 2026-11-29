@@ -196,6 +196,14 @@ a.btn { text-decoration: none; }
 /* 소식: 게시판처럼 제목과 날짜 */
 .news-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
 .news-head p { color: var(--muted); font-size: 0.875rem; }
+.admin { margin-bottom: 1.25rem; padding: 1rem 1.25rem; border: 1px dashed var(--accent); background: var(--panel); }
+.admin .news-head { margin-bottom: 0; }
+.admin p strong { display: block; color: var(--ink); margin-bottom: 0.2rem; }
+.admin #admin-key > p:first-child { color: var(--muted); font-size: 0.875rem; }
+.admin-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.admin-row input { flex: 1 1 16rem; min-width: 0; padding: 0.65rem 0.8rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+.admin .dlg-msg { margin: 0.5rem 0 0; min-height: 0; }
+.admin-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .news-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
 .post summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.375rem 0.75rem; }
 .post summary:hover .post-title { color: var(--accent-ink); }
@@ -262,7 +270,7 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
 .field span { display: block; font-weight: 500; margin-bottom: 0.3rem; }
 .field em { font-style: normal; font-weight: 400; color: var(--muted); font-size: 0.8125rem; margin-left: 0.4rem; }
 .field select { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); font: inherit; }
-.field input[type="text"], .field input[type="tel"], .field input[type="email"], .field textarea { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 0; background: var(--bg); }
+.field input[type="text"], .field input[type="tel"], .field input[type="email"], .field input[type="date"], .field textarea { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 0; background: var(--bg); }
 .field textarea { min-height: 9rem; resize: vertical; line-height: 1.65; }
 .field input[type="file"] { width: 100%; font-size: 0.875rem; }
 .consent { display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.4rem; font-weight: 500; cursor: pointer; }
@@ -358,9 +366,16 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
     <div class="wrap">
       <div class="sec-head"><h2>소식<span>news</span></h2></div>
       <div class="news">
-        <div class="news-head" id="news-head" hidden>
-          <p>이 버튼은 홈페이지를 고칠 수 있는 사람에게만 보입니다.</p>
-          <button class="btn" type="button" id="write-btn">소식 올리기</button>
+        <div class="admin" id="admin" hidden>
+          <div id="admin-key" hidden>
+            <p><strong>관리자 열쇠 넣기</strong>GitHub에서 만든 열쇠(토큰)를 붙여 넣어 주세요. 이 브라우저에만 저장되고 홈페이지에는 남지 않습니다.</p>
+            <div class="admin-row"><input type="password" id="k-token" placeholder="github_pat_로 시작하는 열쇠" autocomplete="off" aria-label="관리자 열쇠"><button class="btn" type="button" id="k-save">열쇠 저장</button></div>
+            <p class="dlg-msg" id="k-msg" role="status"></p>
+          </div>
+          <div class="news-head" id="news-head" hidden>
+            <p>관리자 모드입니다. 손님에게는 이 버튼들이 보이지 않습니다.</p>
+            <div class="admin-acts"><button class="btn" type="button" id="write-btn">새 소식 쓰기</button><button class="btn btn-quiet btn-small" type="button" id="k-forget">열쇠 지우기</button><button class="btn btn-quiet btn-small" type="button" id="admin-exit">관리자 모드 나가기</button></div>
+          </div>
         </div>
         <ul class="news-list" id="news-list"></ul>
         <p class="empty" id="news-empty" hidden></p>
@@ -426,7 +441,8 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
 <dialog id="write-dlg" aria-labelledby="write-title">
   <h3 id="write-title">소식 올리기</h3>
   <label class="field"><span>제목</span><input type="text" id="f-title" maxlength="80" autocomplete="off"></label>
-  <label class="field"><span>내용</span><textarea id="f-body" maxlength="3000"></textarea></label>
+  <label class="field"><span>날짜</span><input type="date" id="f-date"></label>
+  <label class="field"><span>내용<em>‘1. 소제목’처럼 쓰면 굵은 소제목, ‘2004년 | 내용’처럼 쓰면 연혁 표로 보입니다.</em></span><textarea id="f-body" maxlength="5000"></textarea></label>
   <label class="field"><span>사진<em>넣지 않아도 됩니다. 한 장만 넣을 수 있습니다.</em></span><input type="file" id="f-img" accept="image/*"></label>
   <div class="thumb" id="f-thumb" hidden><img id="f-thumb-img" alt="고른 사진 미리 보기"><button class="btn btn-quiet btn-small" type="button" id="f-img-clear">사진 빼기</button></div>
   <p class="dlg-msg" id="write-msg" role="status"></p>
@@ -467,8 +483,12 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
 (function () {
   'use strict';
 
-  var HEAD = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>테이블탑커피 | 대구 달서구 핸드드립 로스터리 카페</title><meta name="naver-site-verification" content="88d7a35d6cbf17af7e7c5bd9f9706854872f5d55" /><meta name="description" content="대구 달서구 대천동의 핸드드립 로스터리 카페 테이블탑커피. 직접 볶은 스페셜티커피 원두와 직접 만든 빵을 소개합니다."><link rel="canonical" href="https://www.tabletop.kr/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Cormorant+Garamond:wght@300;400&display=swap">';
-  var MAX_BYTES = 12 * 1024 * 1024;
+  /* 저장 위치: GitHub 저장소 tabletopcoffee/tabletop 의 news.json */
+  var GH_OWNER = 'tabletopcoffee';
+  var GH_REPO = 'tabletop';
+  var GH_BRANCH = 'main';
+  var NEWS_PATH = 'news.json';
+  var TOKEN_KEY = 'tt-admin-token';
   var FIRST_SHOWN = 5;
 
   var tpl = document.getElementById('tpl');
@@ -483,7 +503,7 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
     if (parsed && Array.isArray(parsed.news)) state = parsed;
   } catch (e) {}
 
-  var artifactNs = null;
+  var adminOn = false;
   var canWrite = false;
   var showAll = false;
   var editingId = null;
@@ -492,15 +512,11 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
   var busy = false;
   var openIds = {};
 
-  /* 이 페이지를 새 내용으로 다시 짓는다 */
-  function buildDoc(next) {
-    var C = '<' + '/';
-    var json = JSON.stringify(next).replace(/</g, '\\u003c');
-    return '<!doctype html>\n<html lang="ko"><head>' + HEAD +
-      '<style id="css">' + $('css').textContent + C + 'style>' + C + 'head><body><div id="root">' + C + 'div>' +
-      '<template id="tpl">' + tpl.innerHTML + C + 'template>' +
-      '<script type="application/json" id="state">' + json + C + 'script>' +
-      '<script id="app-js">' + $('app-js').textContent + C + 'script>' + C + 'body>' + C + 'html>';
+  function readToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function writeToken(v) { try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+
+  function sortNews(list) {
+    return list.slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
   }
 
   function fmtDate(iso) {
@@ -524,7 +540,7 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
     var list = $('news-list');
     var empty = $('news-empty');
     list.textContent = '';
-    $('news-head').hidden = !canWrite;
+    showAdmin();
 
     if (!state.news.length) {
       empty.hidden = false;
@@ -553,7 +569,7 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
       s.appendChild(t);
       d.appendChild(s);
       var inner = el('div', 'post-in');
-      if (item.img && /^data:image\//.test(item.img)) {
+      if (item.img && /^(data:image\/|images\/)/.test(item.img)) {
         var im = document.createElement('img');
         im.src = item.img;
         im.alt = item.title + ' 사진';
@@ -606,39 +622,149 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
     setTimeout(function () { t.hidden = true; }, 4000);
   }
 
+  /* GitHub 저장 */
+  function utf8ToB64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function b64ToUtf8(b64) {
+    var bin = atob(String(b64 || '').replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function gh(path, opts) {
+    opts = opts || {};
+    var headers = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + readToken(), 'X-GitHub-Api-Version': '2022-11-28' };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    var url = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + path +
+      (opts.method ? '' : '?ref=' + GH_BRANCH + '&t=' + Date.now());
+    return fetch(url, { method: opts.method || 'GET', headers: headers, body: opts.body, cache: 'no-store' }).then(function (res) {
+      return res.text().then(function (t) {
+        var data = null;
+        try { data = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!res.ok) { var err = new Error('github ' + res.status); err.status = res.status; throw err; }
+        return data;
+      });
+    });
+  }
+  function getFile(path) {
+    return gh(path).catch(function (err) { if (err.status === 404) return null; throw err; });
+  }
+  function putFile(path, b64, message, sha) {
+    var body = { message: message, content: b64, branch: GH_BRANCH };
+    if (sha) body.sha = sha;
+    return gh(path, { method: 'PUT', body: JSON.stringify(body) });
+  }
   function failText(err) {
-    var code = err && err.code;
-    if (code === 'not_writer' || code === 'not_granted' || code === 'not_declared' || code === 'consent_required' || code === 'capability_disabled' || code === 'capability_removed') {
-      canWrite = false;
-      renderNews();
-      return '이 화면에서는 소식을 바꿀 수 없습니다. 홈페이지를 고칠 수 있는 계정으로 열어 주세요.';
-    }
-    if (code === 'too_large') return '사진이 많아 용량이 넘쳤습니다. 지난 소식의 사진을 빼거나 사진 없이 올려 주세요.';
-    if (code === 'rate_limited') return '너무 자주 올렸습니다. 잠시 뒤에 다시 올려 주세요.';
-    return '저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요.';
+    var s = err && err.status;
+    if (s === 401) return '열쇠가 맞지 않거나 기한이 지났습니다. 새 열쇠를 넣어 주세요.';
+    if (s === 403 || s === 404) return '이 열쇠로는 저장할 수 없습니다. 열쇠를 만들 때 저장소 tabletop의 Contents를 Read and write로 골랐는지 확인해 주세요.';
+    if (s === 409 || s === 422) return '그사이 다른 곳에서 소식이 바뀌었습니다. 화면을 새로 고친 뒤 다시 저장해 주세요.';
+    return '저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';
   }
 
-  function save(next, doneText, msgEl, okBtn) {
-    if (busy || !artifactNs) return;
-    var html = buildDoc(next);
-    if (html.length > MAX_BYTES) {
-      msgEl.textContent = '사진이 많아 용량이 넘쳤습니다. 지난 소식의 사진을 빼거나 사진 없이 올려 주세요.';
-      return;
-    }
+  function saveNews(next, doneText, msgEl, okBtn, dlg) {
+    if (busy || !canWrite) return;
     busy = true;
     okBtn.disabled = true;
     msgEl.textContent = '저장하는 중입니다…';
-    try { sessionStorage.setItem('cafe-toast', doneText); } catch (e) {}
-    artifactNs.publish(html).then(function () {
-      /* 성공하면 화면이 새 버전으로 다시 열린다 */
-    }).catch(function (err) {
-      try { sessionStorage.removeItem('cafe-toast'); } catch (e) {}
+    var news = sortNews(next);
+    var upload = Promise.resolve();
+    news.forEach(function (item) {
+      if (item.img && /^data:image\//.test(item.img)) {
+        var path = 'images/news/' + item.id + '-' + Date.now().toString(36) + '.jpg';
+        var b64 = item.img.split(',')[1];
+        upload = upload.then(function () {
+          msgEl.textContent = '사진을 올리는 중입니다…';
+          return putFile(path, b64, '소식 사진 올리기: ' + item.title);
+        }).then(function () { item.img = path; });
+      }
+    });
+    upload.then(function () {
+      msgEl.textContent = '저장하는 중입니다…';
+      return getFile(NEWS_PATH);
+    }).then(function (cur) {
+      var json = JSON.stringify({ news: news }, null, 2) + '\n';
+      return putFile(NEWS_PATH, utf8ToB64(json), doneText, cur && cur.sha);
+    }).then(function () {
+      state = { news: news };
       busy = false;
       okBtn.disabled = false;
-      if (err && err.code === 'conflict') { msgEl.textContent = '다른 곳에서 먼저 바뀌어 화면을 새로 엽니다.'; return; }
+      dlg.close();
+      renderNews();
+      toast(doneText + ' 홈페이지에는 1~2분 뒤 반영됩니다.');
+    }).catch(function (err) {
+      busy = false;
+      okBtn.disabled = false;
       msgEl.textContent = failText(err);
+      if (err && err.status === 401) {
+        canWrite = false;
+        dlg.close();
+        showAdmin();
+        renderNews();
+        $('k-msg').textContent = failText(err);
+      }
     });
   }
+
+  /* 관리자 모드: 주소 끝에 #admin */
+  function showAdmin() {
+    var token = readToken();
+    $('admin').hidden = !adminOn;
+    $('admin-key').hidden = !adminOn || canWrite;
+    $('news-head').hidden = !adminOn || !canWrite;
+    if (adminOn && !token) $('k-msg').textContent = '';
+  }
+  function enterAdmin() {
+    adminOn = true;
+    canWrite = false;
+    showAdmin();
+    var token = readToken();
+    if (!token) { renderNews(); return; }
+    $('k-msg').textContent = '열쇠를 확인하는 중입니다…';
+    $('admin-key').hidden = false;
+    getFile(NEWS_PATH).then(function (cur) {
+      if (cur && cur.content) {
+        var data = JSON.parse(b64ToUtf8(cur.content));
+        if (data && Array.isArray(data.news)) state = data;
+      }
+      canWrite = true;
+      $('k-msg').textContent = '';
+      showAdmin();
+      renderNews();
+      $('news').scrollIntoView({ block: 'start' });
+    }).catch(function (err) {
+      canWrite = false;
+      showAdmin();
+      $('k-msg').textContent = failText(err);
+      renderNews();
+    });
+  }
+  function exitAdmin() {
+    adminOn = false;
+    canWrite = false;
+    showAdmin();
+    renderNews();
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
+  $('k-save').addEventListener('click', function () {
+    var v = $('k-token').value.trim();
+    if (!v) { $('k-msg').textContent = '열쇠를 붙여 넣어 주세요.'; $('k-token').focus(); return; }
+    writeToken(v);
+    $('k-token').value = '';
+    enterAdmin();
+  });
+  $('k-forget').addEventListener('click', function () {
+    writeToken('');
+    canWrite = false;
+    showAdmin();
+    renderNews();
+    $('k-msg').textContent = '열쇠를 지웠습니다. 다시 쓰려면 열쇠를 넣어 주세요.';
+  });
+  $('admin-exit').addEventListener('click', exitAdmin);
 
   /* 글쓰기 창 */
   function showThumb() {
@@ -652,6 +778,7 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
     $('write-title').textContent = item ? '소식 고치기' : '소식 올리기';
     $('f-title').value = item ? item.title : '';
     $('f-body').value = item ? item.body : '';
+    $('f-date').value = item && item.date ? item.date : today();
     $('f-img').value = '';
     pickedImg = item && item.img ? item.img : null;
     showThumb();
@@ -705,17 +832,19 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
   $('write-ok').addEventListener('click', function () {
     var title = $('f-title').value.trim();
     var body = $('f-body').value.trim();
+    var date = $('f-date').value || today();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { $('write-msg').textContent = '날짜를 확인해 주세요.'; $('f-date').focus(); return; }
     if (!title) { $('write-msg').textContent = '제목을 적어 주세요.'; $('f-title').focus(); return; }
     if (!body) { $('write-msg').textContent = '내용을 적어 주세요.'; $('f-body').focus(); return; }
     var news = state.news.slice();
     if (editingId) {
       news = news.map(function (n) {
-        return n.id === editingId ? { id: n.id, date: n.date, title: title, body: body, img: pickedImg } : n;
+        return n.id === editingId ? { id: n.id, date: date, title: title, body: body, img: pickedImg } : n;
       });
     } else {
-      news.unshift({ id: 'n' + Date.now().toString(36), date: today(), title: title, body: body, img: pickedImg });
+      news.unshift({ id: 'n' + Date.now().toString(36), date: date, title: title, body: body, img: pickedImg });
     }
-    save({ news: news }, editingId ? '소식을 고쳤습니다.' : '소식을 올렸습니다.', $('write-msg'), $('write-ok'));
+    saveNews(news, editingId ? '소식을 고쳤습니다.' : '소식을 올렸습니다.', $('write-msg'), $('write-ok'), $('write-dlg'));
   });
 
   /* 지우기 창 */
@@ -732,7 +861,7 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
   $('del-cancel').addEventListener('click', function () { if (!busy) $('del-dlg').close(); });
   $('del-ok').addEventListener('click', function () {
     var news = state.news.filter(function (n) { return n.id !== deletingId; });
-    save({ news: news }, '소식을 지웠습니다.', $('del-msg'), $('del-ok'));
+    saveNews(news, '소식을 지웠습니다.', $('del-msg'), $('del-ok'), $('del-dlg'));
   });
   ['write-dlg', 'del-dlg'].forEach(function (id) {
     $(id).addEventListener('cancel', function (e) { if (busy) e.preventDefault(); });
@@ -812,29 +941,16 @@ dialog h3 { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
   setCurrent('hello');
   function goHash() {
     var id = (location.hash || '').slice(1);
+    if (id === 'admin') { if (!adminOn) enterAdmin(); return; }
     if (id && /^[a-z]+$/.test(id) && $(id)) { $(id).scrollIntoView({ block: 'start' }); setCurrent(id); }
   }
+  renderNews();
+  fetch(NEWS_PATH + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+    if (adminOn && canWrite) return;
+    if (data && Array.isArray(data.news)) { state = { news: data.news }; renderNews(); }
+  }).catch(function () {});
+
   window.addEventListener('hashchange', goHash);
   goHash();
-
-  renderNews();
-
-  try {
-    var done = sessionStorage.getItem('cafe-toast');
-    if (done) { sessionStorage.removeItem('cafe-toast'); toast(done); }
-  } catch (e) {}
-
-  /* 고칠 수 있는 사람에게만 글쓰기 버튼을 보여 준다 */
-  if (window.claude && typeof window.claude.use === 'function') {
-    Promise.all([window.claude.use('artifact'), window.claude.use('user')]).then(function (r) {
-      artifactNs = r[0];
-      var user = r[1];
-      if (!artifactNs || !user) return;
-      return Promise.resolve(user.canEdit()).then(function (ok) {
-        canWrite = !!ok;
-        renderNews();
-      });
-    }).catch(function () {});
-  }
 })();
 </script></body></html>
